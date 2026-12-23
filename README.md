@@ -43,7 +43,7 @@ the quadratic schemes public-key.
 
 ## Highlights
 
-- **Eight schemes from the literature**, tested together on BLS12-381 and BN254 through one generic test suite.
+- **Eight schemes from the literature**, tested on BLS12-381 and BN254.
 - **Fast and parallel.** A `parallel` feature, on by default, spreads the work over all cores with results identical
   to the sequential build. With Acharya et al.'s scheme on BLS12-381, a prepared key decrypts a length-10 inner product
   in about 1 ms, and 16 threads sharing one key reach about 4,300 decryptions per second.
@@ -51,7 +51,7 @@ the quadratic schemes public-key.
   `Send + Sync`, and decoding rejects truncated, trailing, out-of-range and off-curve input without allocating from
   untrusted lengths.
 - **Python binding** with the same API, releasing the GIL so Python threads decrypt in parallel.
-- **100% line coverage** in CI, clippy with warnings as errors, and tests with and without the `parallel` feature.
+- **100% line coverage**, enforced in CI.
 
 ## Schemes
 
@@ -67,8 +67,10 @@ vector pairs (x, y) is in use whenever their inner products agree; weak hiding a
 | Kim, Kim and Seo | `pfe::ipfe::kks` | full | SXDH | [TCS 2019](https://doi.org/10.1016/j.tcs.2019.03.016) |
 | Acharya et al. | `pfe::ipfe::opt` | full | generic group model | [CiC 2025](https://doi.org/10.62056/abe0zo-3y) |
 
-Quadratic FE, where a key for a matrix F decrypts a ciphertext of (x, y) to xᵀFy and anyone with the public key can
-encrypt:
+Kim et al. needs n ≥ 2, since at n = 1 anyone can search for a small x or y from the ciphertext or key alone, and its
+keys and ciphertexts show whether their vector is all zero.
+
+Quadratic FE, where a key for a matrix F decrypts a ciphertext of (x, y) to xᵀFy:
 
 | Scheme | Module | Security | Paper |
 | --- | --- | --- | --- |
@@ -94,8 +96,7 @@ Add `pfe = { git = "https://github.com/WeiqiNs/RustPFE" }` and a curve such as `
 
 The Python binding in `python/` (Python 3.11+) covers BLS12-381 with the same names, `pfe.ipfe.{bjk,tao,kim,lin,kks,opt}`,
 `pfe.qfe.{bcfg,sgp}`, `pfe.DlogTable` and `pfe.DecodeError`; bad input raises `ValueError`, and values support
-`bytes()`, `Type.from_bytes()` and pickle. It ships type stubs (`py.typed`), which mypy's stubtest checks against the
-built extension in CI.
+`bytes()`, `Type.from_bytes()` and pickle. It ships type stubs (`py.typed`).
 
 ## Build and test
 
