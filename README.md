@@ -67,8 +67,8 @@ vector pairs (x, y) is in use whenever their inner products agree; weak hiding a
 | Kim, Kim and Seo | `pfe::ipfe::kks` | full | SXDH | [TCS 2019](https://doi.org/10.1016/j.tcs.2019.03.016) |
 | Acharya et al. | `pfe::ipfe::opt` | full | generic group model | [CiC 2025](https://doi.org/10.62056/abe0zo-3y) |
 
-Kim et al. needs n ≥ 2, since at n = 1 anyone can search for a small x or y from the ciphertext or key alone, and its
-keys and ciphertexts show whether their vector is all zero.
+Kim et al. rejects n = 1, where the ciphertext or key alone gives away a small x or y. At any n, its keys and
+ciphertexts show whether their vector is all zero.
 
 Quadratic FE, where a key for a matrix F decrypts a ciphertext of (x, y) to xᵀFy:
 
