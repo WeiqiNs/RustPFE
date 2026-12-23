@@ -71,8 +71,8 @@ stubs; the lists in `python/tests/conftest.py`; the README tables; the sibling r
   `cached_generator_tables_are_per_curve` in `tests/group.rs` pins the keying, not the count.
 - `#![forbid(unsafe_code)]`. Keys, ciphertexts and decryptors are `Send + Sync`, asserted by the adapter traits' bounds
   and exercised by `decrypt_concurrently` in `tests/schemes.rs`.
-- Scheme fields are private. `setup` rejects n outside `check_dimension` and `keygen`/`encrypt` reject wrong shapes, as
-  `Err(ShapeError)`; `decrypt` panics on a key and ciphertext of different n (`panics_on_mismatched_*` in
+- Scheme fields are private. `setup` rejects n outside `check_dimension` (`kim::setup` also n = 1, where the scheme hides
+  nothing) and `keygen`/`encrypt` reject wrong shapes, as `Err(ShapeError)`; `decrypt` panics on a key and ciphertext of different n (`panics_on_mismatched_*` in
   `tests/schemes.rs`).
 - Encodings are n as 4 big-endian bytes, then the fields in declaration order in ark-serialize compressed form, every
   length derived from n. They go through `Encoder`/`decode` instead of arkworks' derives, whose length prefixes could

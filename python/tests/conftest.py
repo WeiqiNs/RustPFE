@@ -26,6 +26,10 @@ def qfe(request):
     return request.param
 
 
+def min_dimension(scheme):
+    return 2 if scheme is kim else 1
+
+
 def decryptor(scheme, msk, lo, hi):
     if scheme in RANGE:
         return lambda sk, ct: scheme.decrypt(sk, ct, lo, hi)

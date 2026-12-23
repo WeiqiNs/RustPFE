@@ -3,8 +3,8 @@ import pickle
 import pytest
 
 import pfe
-from conftest import concurrently, decryptor, round_trip
-from pfe.ipfe import bjk, opt
+from conftest import concurrently, decryptor, min_dimension, round_trip
+from pfe.ipfe import bjk, kim, opt
 
 CASES = [
     ([5, 6, 7, 8], 46),
@@ -46,6 +46,11 @@ def test_rejects_dimensions_outside_the_encodable_range(ipfe):
         ipfe.setup(2**32)
 
 
+def test_kim_rejects_dimension_one_where_it_hides_nothing():
+    with pytest.raises(ValueError, match="input has 1 entries where 2 are needed"):
+        kim.setup(1)
+
+
 def test_rejects_integers_outside_i64():
     msk = opt.setup(4)
     with pytest.raises(OverflowError):
@@ -82,10 +87,11 @@ def test_encodings_round_trip_and_decrypt(ipfe):
     assert (restored.n, sk.n, ct.n) == (4, 4, 4)
     assert decryptor(ipfe, restored, -100, 100)(sk, ct) == 46
 
-    msk = ipfe.setup(1)
+    n = min_dimension(ipfe)
+    msk = ipfe.setup(n)
     restored = round_trip(msk)
-    sk = round_trip(ipfe.keygen(restored, [-3]))
-    ct = round_trip(ipfe.encrypt(msk, [7]))
+    sk = round_trip(ipfe.keygen(restored, [-3] + [0] * (n - 1)))
+    ct = round_trip(ipfe.encrypt(msk, [7] + [0] * (n - 1)))
     assert decryptor(ipfe, restored, -100, 100)(sk, ct) == -21
 
 
@@ -98,7 +104,7 @@ def test_rejects_corrupt_encodings(ipfe):
 
 
 def test_prepared_key_is_not_picklable(ipfe):
-    prepared = ipfe.prepare(ipfe.keygen(ipfe.setup(1), [1]))
+    prepared = ipfe.prepare(ipfe.keygen(ipfe.setup(2), [1, 2]))
     with pytest.raises(TypeError):
         pickle.dumps(prepared)
     with pytest.raises(TypeError):

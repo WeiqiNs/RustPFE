@@ -43,6 +43,10 @@ pub trait DecryptionKey<E: Pairing> {
 
 pub fn setup<E: Pairing, R: Rng + ?Sized>(n: usize, rng: &mut R) -> Result<MasterKey<E>, ShapeError> {
     check_dimension(n)?;
+    // A 1x1 matrix cancels against its own determinant: ciphertexts become (g^beta, g^(beta*x)), which hides nothing.
+    if n < 2 {
+        return Err(ShapeError { expected: 2, actual: n });
+    }
     let (b, inverse, det) = Matrix::random_invertible(n, rng);
     Ok(MasterKey {
         n,

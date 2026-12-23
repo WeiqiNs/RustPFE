@@ -81,6 +81,14 @@ fn rejects_inner_product_vectors_of_the_wrong_length<S: InnerProductScheme<E>, E
     }
 }
 
+fn min_dimension<S: InnerProductScheme<E>, E: Pairing>() -> usize {
+    if S::NAME == <Kim as InnerProductScheme<E>>::NAME {
+        2
+    } else {
+        1
+    }
+}
+
 fn inner_product_encodings_round_trip_and_decrypt<S: InnerProductScheme<E>, E: Pairing>() {
     let rng = &mut ark_std::test_rng();
     let msk = S::setup(4, rng).unwrap();
@@ -91,14 +99,17 @@ fn inner_product_encodings_round_trip_and_decrypt<S: InnerProductScheme<E>, E: P
     let decrypt = S::decryptor(&restored, -100, 100);
     assert_eq!(decrypt(&sk, &ct), Some(46), "{}", S::NAME);
 
-    let msk = S::setup(1, rng).unwrap();
+    let n = min_dimension::<S, E>();
+    let (mut function, mut message) = (vec![0; n], vec![0; n]);
+    (function[0], message[0]) = (-3, 7);
+    let msk = S::setup(n, rng).unwrap();
     let restored = round_trip(&msk, S::NAME);
-    let sk = round_trip(&S::keygen(&restored, &[-3], rng).unwrap(), S::NAME);
-    let ct = round_trip(&S::encrypt(&msk, &[7], rng).unwrap(), S::NAME);
+    let sk = round_trip(&S::keygen(&restored, &function, rng).unwrap(), S::NAME);
+    let ct = round_trip(&S::encrypt(&msk, &message, rng).unwrap(), S::NAME);
     assert_eq!(
         S::decryptor(&restored, -100, 100)(&sk, &ct),
         Some(-21),
-        "{}: n = 1",
+        "{}: n = {n}",
         S::NAME
     );
 }
@@ -113,6 +124,12 @@ fn assert_rejects_unencodable_dimensions(name: &str, mut setup: impl FnMut(usize
         }),
         "{name}"
     );
+}
+
+#[test]
+fn kim_rejects_dimension_one_where_it_hides_nothing() {
+    let error = <Kim as InnerProductScheme<Bls12_381>>::setup(1, &mut ark_std::test_rng()).err();
+    assert_eq!(error, Some(ShapeError { expected: 2, actual: 1 }));
 }
 
 fn rejects_inner_product_dimensions_outside_the_encodable_range<S: InnerProductScheme<E>, E: Pairing>() {
